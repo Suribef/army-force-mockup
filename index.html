@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Army Force Gym — Vista previa App &amp; Web</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root{
+    --bg:#15171B;
+    --panel:#1F2227;
+    --panel-2:#262A30;
+    --line:#33383F;
+    --olive:#7C8A4E;
+    --olive-dim:#4F5A35;
+    --signal:#FF5A1F;
+    --paper:#ECE9E1;
+    --paper-dim:#A8A6A0;
+    --good:#7FBF7F;
+    --warn:#E0B341;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    padding:48px 24px 100px;
+  }
+  .wrap{max-width:1280px; margin:0 auto;}
+
+  /* ---- Top banner ---- */
+  .banner{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:2px solid var(--olive);
+    padding-bottom:24px; margin-bottom:56px; flex-wrap:wrap; gap:16px;
+  }
+  .brand-tag{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.25em;
+    color:var(--olive); text-transform:uppercase; margin-bottom:8px;
+  }
+  .banner h1{
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:42px;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--paper);
+  }
+  .banner h1 span{color:var(--signal);}
+  .banner p{color:var(--paper-dim); font-size:14px; max-width:420px; margin-top:8px;}
+  .status-chip{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.15em;
+    text-transform:uppercase; color:var(--paper); background:var(--panel-2);
+    border:1px solid var(--line); padding:8px 14px; border-radius:2px;
+    align-self:flex-start;
+  }
+  .status-chip b{color:var(--signal);}
+
+  /* ---- Section headers ---- */
+  .section-head{
+    display:flex; align-items:baseline; gap:14px; margin:64px 0 28px;
+  }
+  .section-num{
+    font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--olive);
+    border:1px solid var(--olive-dim); padding:4px 10px; border-radius:2px;
+  }
+  .section-head h2{
+    font-family:'Oswald',sans-serif; font-size:26px; text-transform:uppercase;
+    letter-spacing:.05em; font-weight:600;
+  }
+  .section-head p{color:var(--paper-dim); font-size:13px; margin-left:auto; max-width:380px; text-align:right;}
+
+  /* ============ PHONE FRAME ============ */
+  .phones{
+    display:flex; gap:28px; overflow-x:auto; padding-bottom:24px;
+    scrollbar-color: var(--olive) var(--bg);
+  }
+  .phone{
+    flex:0 0 286px; height:580px; background:#0E0F12; border-radius:34px;
+    border:1px solid #000; padding:14px; position:relative;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.7);
+  }
+  .phone-screen{
+    width:100%; height:100%; background:var(--panel);
+    border-radius:22px; overflow:hidden; position:relative;
+    display:flex; flex-direction:column;
+  }
+  .phone-notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:90px; height:18px; background:#0E0F12; border-radius:0 0 12px 12px; z-index:5;
+  }
+  .phone-caption{
+    text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--paper-dim); margin-top:14px; letter-spacing:.1em; text-transform:uppercase;
+  }
+
+  /* status bar inside phone */
+  .pstatus{
+    display:flex; justify-content:space-between; padding:10px 18px 6px;
+    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--paper-dim);
+  }
+
+  /* app top bar */
+  .app-bar{
+    padding:6px 18px 14px; border-bottom:1px solid var(--line);
+  }
+  .app-bar .eyebrow{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.2em; color:var(--olive); text-transform:uppercase;}
+  .app-bar h3{font-family:'Oswald',sans-serif; font-size:20px; text-transform:uppercase; letter-spacing:.03em; margin-top:2px;}
+
+  .app-body{flex:1; padding:14px 16px 18px; overflow:hidden; display:flex; flex-direction:column; gap:12px;}
+
+  /* corner-bracket card, the signature element */
+  .tac-card{
+    position:relative; background:var(--panel-2); border:1px solid var(--line);
+    border-radius:4px; padding:14px;
+  }
+  .tac-card::before, .tac-card::after,
+  .tac-card .br::before, .tac-card .br::after{
+    content:""; position:absolute; width:10px; height:10px; border:2px solid var(--olive);
+  }
+  .tac-card::before{top:-1px; left:-1px; border-right:none; border-bottom:none;}
+  .tac-card::after{top:-1px; right:-1px; border-left:none; border-bottom:none;}
+  .tac-card .br::before{bottom:-1px; left:-1px; border-right:none; border-top:none; position:absolute;}
+  .tac-card .br::after{bottom:-1px; right:-1px; border-left:none; border-top:none; position:absolute;}
+  .tac-card .br{position:absolute; inset:0; pointer-events:none;}
+
+  .tac-label{
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--olive); margin-bottom:6px;
+  }
+  .tac-card h4{font-family:'Oswald',sans-serif; font-size:16px; text-transform:uppercase; letter-spacing:.02em;}
+  .tac-card .sub{color:var(--paper-dim); font-size:11px; margin-top:2px;}
+
+  .badge{
+    display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace;
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase; padding:4px 8px; border-radius:2px;
+  }
+  .badge.ok{background:rgba(127,191,127,.12); color:var(--good); border:1px solid rgba(127,191,127,.35);}
+  .badge.warn{background:rgba(224,179,65,.12); color:var(--warn); border:1px solid rgba(224,179,65,.35);}
+  .badge.off{background:rgba(255,90,31,.12); color:var(--signal); border:1px solid rgba(255,90,31,.35);}
+
+  .stat-row{display:flex; gap:8px;}
+  .stat{flex:1; background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:10px; text-align:center;}
+  .stat .v{font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:600; color:var(--paper);}
+  .stat .l{font-size:9px; color:var(--paper-dim); letter-spacing:.1em; text-transform:uppercase; margin-top:4px;}
+
+  .btn{
+    font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.08em;
+    font-size:12px; font-weight:600; text-align:center; padding:11px; border-radius:3px;
+    border:1px solid var(--signal); color:var(--signal); background:transparent;
+  }
+  .btn.solid{background:var(--signal); color:#15171B; border-color:var(--signal);}
+
+  /* bottom nav */
+  .app-nav{
+    display:flex; justify-content:space-around; padding:10px 6px;
+    border-top:1px solid var(--line); background:var(--panel-2);
+  }
+  .app-nav .it{display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .app-nav .ic{width:16px; height:16px; border:1.5px solid var(--paper-dim); border-radius:3px;}
+  .app-nav .it.active .ic{border-color:var(--signal); background:rgba(255,90,31,.15);}
+  .app-nav .lbl{font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--paper-dim); letter-spacing:.05em; text-transform:uppercase;}
+  .app-nav .it.active .lbl{color:var(--signal);}
+
+  /* exercise rows */
+  .ex-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line);}
+  .ex-row:last-child{border-bottom:none;}
+  .ex-thumb{width:34px; height:34px; border-radius:4px; background:var(--olive-dim); flex:0 0 34px; display:flex; align-items:center; justify-content:center;}
+  .ex-row .name{font-size:12px; font-weight:600;}
+  .ex-row .meta{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--paper-dim);}
+  .ex-row .sets{margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--olive); text-align:right;}
+
+  /* leaderboard */
+  .lb-row{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line);}
+  .lb-row:last-child{border-bottom:none;}
+  .lb-pos{font-family:'JetBrains Mono',monospace; font-size:13px; width:22px; color:var(--paper-dim); text-align:center;}
+  .lb-row.me{background:rgba(124,138,78,.12); margin:0 -8px; padding:7px 8px; border-radius:4px;}
+  .lb-row.me .lb-pos{color:var(--olive); font-weight:700;}
+  .lb-avatar{width:26px; height:26px; border-radius:50%; background:var(--panel-2); border:1px solid var(--line);}
+  .lb-name{font-size:12px; font-weight:500; flex:1;}
+  .lb-val{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--olive);}
+
+  /* ============ BROWSER FRAME ============ */
+  .browser{
+    background:#0E0F12; border:1px solid #000; border-radius:10px; overflow:hidden;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.7);
+  }
+  .browser-bar{
+    display:flex; align-items:center; gap:8px; padding:10px 14px; background:#1A1C20;
+    border-bottom:1px solid var(--line);
+  }
+  .dot{width:9px; height:9px; border-radius:50%; background:#3A3F46;}
+  .browser-url{
+    flex:1; margin-left:10px; background:#101216; border:1px solid var(--line); border-radius:4px;
+    padding:5px 12px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--paper-dim);
+  }
+  .browser-body{display:flex; min-height:520px; background:var(--panel);}
+
+  .side{
+    width:200px; background:#191B1F; border-right:1px solid var(--line); padding:22px 0; flex-shrink:0;
+  }
+  .side .logo{
+    font-family:'Oswald',sans-serif; font-weight:700; letter-spacing:.08em; font-size:15px;
+    text-transform:uppercase; padding:0 22px 18px; border-bottom:1px solid var(--line); margin-bottom:14px;
+  }
+  .side .logo span{color:var(--signal);}
+  .side a{
+    display:flex; align-items:center; gap:10px; padding:11px 22px; font-size:12px;
+    color:var(--paper-dim); text-decoration:none; font-family:'JetBrains Mono',monospace;
+    letter-spacing:.05em; border-left:2px solid transparent;
+  }
+  .side a .ic{width:14px; height:14px; border:1.5px solid currentColor; border-radius:2px;}
+  .side a.active{color:var(--paper); border-left-color:var(--signal); background:rgba(255,90,31,.06);}
+
+  .main{flex:1; padding:26px 30px;}
+  .main .top{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:22px;}
+  .main .top h2{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:22px; letter-spacing:.03em;}
+  .main .top .crumb{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--olive); letter-spacing:.2em; text-transform:uppercase; margin-bottom:4px;}
+
+  .kpi-row{display:flex; gap:14px; margin-bottom:22px;}
+  .kpi{flex:1; background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:14px 16px;}
+  .kpi .v{font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:600;}
+  .kpi .l{font-size:10px; color:var(--paper-dim); text-transform:uppercase; letter-spacing:.1em; margin-top:4px;}
+  .kpi .delta{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--good); margin-top:6px;}
+  .kpi .delta.warn{color:var(--warn);}
+
+  table{width:100%; border-collapse:collapse;}
+  th{
+    text-align:left; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.15em;
+    text-transform:uppercase; color:var(--olive); padding:8px 10px; border-bottom:1px solid var(--olive-dim);
+  }
+  td{padding:10px 10px; font-size:12px; border-bottom:1px solid var(--line);}
+  td .mono{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--paper-dim);}
+  tr:hover td{background:rgba(255,255,255,.02);}
+
+  .panel-pair{display:flex; gap:20px; margin-top:22px;}
+  .panel-pair .col{flex:1;}
+  .panel-card{background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:18px;}
+  .panel-card h3{font-family:'Oswald',sans-serif; font-size:14px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px;}
+  .pdf-row{display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:12px;}
+  .pdf-row:last-child{border-bottom:none;}
+
+  /* annotations */
+  .annot-row{display:flex; gap:24px; margin-top:18px; flex-wrap:wrap;}
+  .annot{flex:1; min-width:220px; border-left:2px solid var(--signal); padding-left:14px;}
+  .annot .tag{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.2em; color:var(--signal); text-transform:uppercase;}
+  .annot p{font-size:12px; color:var(--paper-dim); margin-top:4px; line-height:1.5;}
+
+  footer{
+    margin-top:80px; padding-top:24px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--paper-dim);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+  footer b{color:var(--olive);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div>
+      <div class="brand-tag">// Army Force Gym &mdash; Vista preliminar de producto</div>
+      <h1>App &amp; Portal <span>Web</span></h1>
+      <p>Exploración visual de cómo se vería la app móvil para miembros y los nuevos módulos del portal web. No es una versión final — el objetivo es validar dirección y tono antes de pasar a diseño detallado.</p>
+    </div>
+    <div class="status-chip">Estado: <b>borrador conceptual</b> · v0.1</div>
+  </div>
+
+  <!-- ===================== APP SECTION ===================== -->
+  <div class="section-head">
+    <div class="section-num">01</div>
+    <h2>Aplicación móvil</h2>
+    <p>Android / iOS — pantallas clave del miembro: inicio, biblioteca de ejercicios con mapa muscular, rutina activa, retos y membresía.</p>
+  </div>
+
+  <div class="phones">
+
+    <!-- PHONE 1: HOME -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="pstatus"><span>09:41</span><span>ARMY FORCE</span></div>
+        <div class="app-bar">
+          <div class="eyebrow">Bienvenido de vuelta</div>
+          <h3>Sergio Ramírez</h3>
+        </div>
+        <div class="app-body">
+          <div class="tac-card"><div class="br"></div>
+            <div class="tac-label">Membresía</div>
+            <h4>Plan mensual</h4>
+            <div class="sub">Vence en 4 días — 17/06/2026</div>
+            <div style="margin-top:10px;"><span class="badge warn">Por vencer</span></div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat"><div class="v">12</div><div class="l">Sesiones / mes</div></div>
+            <div class="stat"><div class="v">82.4</div><div class="l">Kg actual</div></div>
+            <div class="stat"><div class="v">#3</div><div class="l">Reto activo</div></div>
+          </div>
+
+          <div class="tac-card" style="flex:1; display:flex; flex-direction:column;"><div class="br"></div>
+            <div class="tac-label">Rutina de hoy</div>
+            <h4>Empuje — Tren superior</h4>
+            <div class="sub">5 ejercicios · ~50 min</div>
+            <div style="margin-top:auto; padding-top:10px;"><div class="btn solid">Iniciar sesión</div></div>
+          </div>
+        </div>
+        <div class="app-nav">
+          <div class="it active"><div class="ic"></div><div class="lbl">Inicio</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Rutinas</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Retos</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHONE 2: EXERCISE LIBRARY + MUSCLE MAP -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="pstatus"><span>09:41</span><span>BIBLIOTECA</span></div>
+        <div class="app-bar">
+          <div class="eyebrow">Biblioteca · Pecho</div>
+          <h3>Press de banca</h3>
+        </div>
+        <div class="app-body">
+          <div class="tac-card" style="display:flex; gap:14px; align-items:center;"><div class="br"></div>
+            <svg width="78" height="120" viewBox="0 0 78 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="39" cy="12" rx="10" ry="11" fill="#3A3F46"/>
+              <path d="M39 23 L39 70" stroke="#3A3F46" stroke-width="14" stroke-linecap="round"/>
+              <path d="M22 35 Q39 28 56 35 L56 58 Q39 65 22 58 Z" fill="#FF5A1F" opacity="0.85"/>
+              <path d="M16 38 L8 70" stroke="#3A3F46" stroke-width="9" stroke-linecap="round"/>
+              <path d="M62 38 L70 70" stroke="#3A3F46" stroke-width="9" stroke-linecap="round"/>
+              <path d="M28 70 L26 116" stroke="#3A3F46" stroke-width="11" stroke-linecap="round"/>
+              <path d="M50 70 L52 116" stroke="#3A3F46" stroke-width="11" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div class="tac-label">Grupos trabajados</div>
+              <div style="font-size:12px; line-height:1.7;">
+                <span class="badge off" style="margin-bottom:4px;">Pectoral</span><br>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--paper-dim);">Secundario: hombro, tríceps</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tac-label" style="margin-top:6px;">Otros ejercicios — pecho</div>
+          <div class="tac-card" style="flex:1;"><div class="br"></div>
+            <div class="ex-row"><div class="ex-thumb"></div><div><div class="name">Aperturas con mancuerna</div><div class="meta">Aislado · Predeterminado</div></div></div>
+            <div class="ex-row"><div class="ex-thumb"></div><div><div class="name">Press inclinado</div><div class="meta">Compuesto · Predeterminado</div></div></div>
+            <div class="ex-row"><div class="ex-thumb" style="background:var(--signal-dim, #5a2a14);"></div><div><div class="name">Press en máquina Army</div><div class="meta">Compuesto · Biblioteca Army Force</div></div></div>
+            <div class="ex-row"><div class="ex-thumb"></div><div><div class="name">Fondos en paralelas</div><div class="meta">Compuesto · Predeterminado</div></div></div>
+          </div>
+        </div>
+        <div class="app-nav">
+          <div class="it"><div class="ic"></div><div class="lbl">Inicio</div></div>
+          <div class="it active"><div class="ic"></div><div class="lbl">Rutinas</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Retos</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHONE 3: ACTIVE SESSION -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="pstatus"><span>09:41</span><span>SESIÓN EN CURSO</span></div>
+        <div class="app-bar">
+          <div class="eyebrow">Empuje · Tren superior</div>
+          <h3>Registro de serie</h3>
+        </div>
+        <div class="app-body">
+          <div class="tac-card"><div class="br"></div>
+            <div class="tac-label">Ejercicio 1 / 5</div>
+            <h4>Press de banca</h4>
+            <div class="stat-row" style="margin-top:10px;">
+              <div class="stat"><div class="v">3</div><div class="l">Serie</div></div>
+              <div class="stat"><div class="v">8</div><div class="l">Reps</div></div>
+              <div class="stat"><div class="v">62.5</div><div class="l">Kg</div></div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+              <div class="btn" style="flex:1;">RPE 8</div>
+              <div class="btn solid" style="flex:1;">Guardar serie</div>
+            </div>
+          </div>
+
+          <div class="tac-label">Siguiente</div>
+          <div class="tac-card" style="flex:1;"><div class="br"></div>
+            <div class="ex-row"><div class="ex-thumb"></div><div><div class="name">Press inclinado mancuerna</div><div class="meta">4 series objetivo</div></div><div class="sets">10x40kg</div></div>
+            <div class="ex-row"><div class="ex-thumb"></div><div><div class="name">Aperturas en polea</div><div class="meta">3 series objetivo</div></div><div class="sets">12x15kg</div></div>
+            <div class="ex-row"><div class="ex-thumb"></div><div><div class="name">Extensión tríceps</div><div class="meta">3 series objetivo</div></div><div class="sets">12x20kg</div></div>
+          </div>
+          <div class="badge ok" style="align-self:flex-start;">● Guardado localmente — se sincroniza con red</div>
+        </div>
+        <div class="app-nav">
+          <div class="it"><div class="ic"></div><div class="lbl">Inicio</div></div>
+          <div class="it active"><div class="ic"></div><div class="lbl">Rutinas</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Retos</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHONE 4: CHALLENGES -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="pstatus"><span>09:41</span><span>RETOS</span></div>
+        <div class="app-bar">
+          <div class="eyebrow">Reto del mes · Activo</div>
+          <h3>Volumen total — Junio</h3>
+        </div>
+        <div class="app-body">
+          <div class="tac-card"><div class="br"></div>
+            <div class="tac-label">Tu posición</div>
+            <div style="display:flex; align-items:baseline; gap:8px;">
+              <h4 style="font-size:28px;">#3</h4>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--olive);">de 48 inscritos</span>
+            </div>
+            <div class="sub">Faltan 6 días — sigue registrando sesiones</div>
+          </div>
+
+          <div class="tac-label">Tabla de clasificación</div>
+          <div class="tac-card" style="flex:1;"><div class="br"></div>
+            <div class="lb-row"><div class="lb-pos">1</div><div class="lb-avatar"></div><div class="lb-name">D. Treviño</div><div class="lb-val">14,820 kg</div></div>
+            <div class="lb-row"><div class="lb-pos">2</div><div class="lb-avatar"></div><div class="lb-name">M. Cano</div><div class="lb-val">13,990 kg</div></div>
+            <div class="lb-row me"><div class="lb-pos">3</div><div class="lb-avatar"></div><div class="lb-name">Tú — S. Ramírez</div><div class="lb-val">13,410 kg</div></div>
+            <div class="lb-row"><div class="lb-pos">4</div><div class="lb-avatar"></div><div class="lb-name">R. Govea</div><div class="lb-val">12,005 kg</div></div>
+            <div class="lb-row"><div class="lb-pos">5</div><div class="lb-avatar"></div><div class="lb-name">A. Soto</div><div class="lb-val">11,760 kg</div></div>
+          </div>
+        </div>
+        <div class="app-nav">
+          <div class="it"><div class="ic"></div><div class="lbl">Inicio</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Rutinas</div></div>
+          <div class="it active"><div class="ic"></div><div class="lbl">Retos</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHONE 5: MEMBERSHIP / RENEWAL -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="pstatus"><span>09:41</span><span>MEMBRESÍA</span></div>
+        <div class="app-bar">
+          <div class="eyebrow">Tu membresía</div>
+          <h3>Plan mensual</h3>
+        </div>
+        <div class="app-body">
+          <div class="tac-card"><div class="br"></div>
+            <div class="tac-label">Estatus</div>
+            <h4>Vence en 4 días</h4>
+            <div class="sub">17 / 06 / 2026 · No. de membresía AF-2024-0337</div>
+            <div style="margin-top:10px;"><span class="badge warn">Por vencer</span></div>
+          </div>
+
+          <div class="tac-card"><div class="br"></div>
+            <div class="tac-label">Renovar ahora</div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:4px;">
+              <h4>$450.00 MXN</h4>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--paper-dim);">30 días</span>
+            </div>
+            <div class="btn solid" style="margin-top:12px;">Pagar renovación</div>
+          </div>
+
+          <div class="tac-label">Historial de pagos</div>
+          <div class="tac-card" style="flex:1;"><div class="br"></div>
+            <div class="ex-row"><div><div class="name">Renovación mensual</div><div class="meta">18/05/2026 · AF-2024-0337</div></div><div class="sets">$450.00</div></div>
+            <div class="ex-row"><div><div class="name">Renovación mensual</div><div class="meta">18/04/2026 · AF-2024-0337</div></div><div class="sets">$450.00</div></div>
+          </div>
+        </div>
+        <div class="app-nav">
+          <div class="it"><div class="ic"></div><div class="lbl">Inicio</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Rutinas</div></div>
+          <div class="it"><div class="ic"></div><div class="lbl">Retos</div></div>
+          <div class="it active"><div class="ic"></div><div class="lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="annot-row">
+    <div class="annot"><div class="tag">Pantalla 1 — Inicio</div><p>Resumen del día: estado de membresía, métricas rápidas y la rutina programada con acceso directo para iniciar la sesión.</p></div>
+    <div class="annot"><div class="tag">Pantalla 2 — Biblioteca</div><p>Cada ejercicio muestra el mapa muscular en SVG resaltando el grupo trabajado, combinando el catálogo predeterminado con el propio de Army Force.</p></div>
+    <div class="annot"><div class="tag">Pantalla 3 — Sesión</div><p>Registro rápido de series/reps/peso/RPE, con indicador de guardado local cuando no hay conexión (se sincroniza después).</p></div>
+    <div class="annot"><div class="tag">Pantalla 4 — Retos</div><p>Tabla de clasificación en vivo del reto del mes, resaltando la posición del miembro.</p></div>
+    <div class="annot"><div class="tag">Pantalla 5 — Membresía</div><p>Estado de vigencia, botón de renovación con pago dentro de la app y comprobantes anteriores.</p></div>
+  </div>
+
+  <!-- ===================== WEB SECTION ===================== -->
+  <div class="section-head">
+    <div class="section-num">02</div>
+    <h2>Portal web — Panel administrativo</h2>
+    <p>Nuevos módulos sobre la base existente de Army Force: miembros, biblioteca, retos y reporte de renovaciones para conciliación manual.</p>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div class="browser-url">armyforcegym.com / admin / reportes</div>
+    </div>
+    <div class="browser-body">
+      <div class="side">
+        <div class="logo">Army<span>·</span>Force <span>Admin</span></div>
+        <a href="#"><div class="ic"></div> Inicio</a>
+        <a href="#"><div class="ic"></div> Miembros</a>
+        <a href="#"><div class="ic"></div> Biblioteca</a>
+        <a href="#"><div class="ic"></div> Rutinas</a>
+        <a href="#"><div class="ic"></div> Retos</a>
+        <a class="active" href="#"><div class="ic"></div> Reportes</a>
+        <a href="#"><div class="ic"></div> Configuración</a>
+      </div>
+      <div class="main">
+        <div class="top">
+          <div>
+            <div class="crumb">Reportes / Renovaciones</div>
+            <h2>Renovaciones — Junio 2026</h2>
+          </div>
+          <div class="btn solid" style="padding:10px 18px;">Generar PDF</div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><div class="v">$48,150</div><div class="l">Total confirmado</div><div class="delta">▲ 6% vs. mayo</div></div>
+          <div class="kpi"><div class="v">107</div><div class="l">Pagos confirmados</div><div class="delta">▲ 9 nuevos</div></div>
+          <div class="kpi"><div class="v">486</div><div class="l">Miembros activos</div><div class="delta warn">14 por vencer (7 días)</div></div>
+          <div class="kpi"><div class="v">3</div><div class="l">Retos activos</div><div class="delta">48 inscritos en curso</div></div>
+        </div>
+
+        <table>
+          <tr><th>Miembro</th><th>No. membresía</th><th>Fecha de pago</th><th>Periodo</th><th>Monto</th><th>Referencia</th></tr>
+          <tr><td>Sergio Ramírez</td><td class="mono">AF-2024-0337</td><td class="mono">18/05/2026</td><td class="mono">30 días</td><td class="mono">$450.00</td><td class="mono">TXN-88213</td></tr>
+          <tr><td>Daniela Treviño</td><td class="mono">AF-2023-0119</td><td class="mono">18/05/2026</td><td class="mono">30 días</td><td class="mono">$450.00</td><td class="mono">TXN-88214</td></tr>
+          <tr><td>Marco Cano</td><td class="mono">AF-2024-0502</td><td class="mono">17/05/2026</td><td class="mono">30 días</td><td class="mono">$450.00</td><td class="mono">TXN-88180</td></tr>
+          <tr><td>Regina Govea</td><td class="mono">AF-2022-0067</td><td class="mono">17/05/2026</td><td class="mono">90 días</td><td class="mono">$1,200.00</td><td class="mono">TXN-88179</td></tr>
+          <tr><td>Andrés Soto</td><td class="mono">AF-2024-0388</td><td class="mono">16/05/2026</td><td class="mono">30 días</td><td class="mono">$450.00</td><td class="mono">TXN-88150</td></tr>
+        </table>
+
+        <div class="panel-pair">
+          <div class="col panel-card">
+            <h3>Exportar para conciliación</h3>
+            <div class="pdf-row"><span>Renovaciones_Junio_2026.pdf</span><span class="mono" style="color:var(--olive);">107 registros</span></div>
+            <div class="pdf-row"><span>Periodo</span><span class="mono">01/06 – 18/06/2026</span></div>
+            <div class="pdf-row"><span>Generado por</span><span class="mono">admin@armyforcegym.com</span></div>
+            <div class="btn solid" style="margin-top:14px;">Descargar PDF</div>
+          </div>
+          <div class="col panel-card">
+            <h3>Biblioteca de ejercicios — Army Force</h3>
+            <div class="pdf-row"><span>Press en máquina Army</span><span class="badge off">Personalizado</span></div>
+            <div class="pdf-row"><span>Sentadilla en rack Army</span><span class="badge off">Personalizado</span></div>
+            <div class="pdf-row"><span>Press de banca</span><span class="badge ok">Predeterminado</span></div>
+            <div class="pdf-row"><span>Dominadas</span><span class="badge ok">Predeterminado</span></div>
+            <div class="btn" style="margin-top:14px;">+ Agregar ejercicio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annot-row">
+    <div class="annot"><div class="tag">Navegación</div><p>El portal conserva la identidad actual de Army Force y agrega secciones de Miembros, Biblioteca, Rutinas, Retos, Reportes y Configuración para administrar lo que ahora vive en la app.</p></div>
+    <div class="annot"><div class="tag">Reporte de renovaciones</div><p>El botón "Generar PDF" produce el documento que el personal usa para actualizar manualmente el sistema interno del gimnasio (sección 6.6 del análisis).</p></div>
+    <div class="annot"><div class="tag">Biblioteca compartida</div><p>Los ejercicios predeterminados y los propios de Army Force conviven en el mismo panel, con etiqueta clara de origen.</p></div>
+  </div>
+
+  <footer>
+    <span><b>Army Force Gym</b> — Exploración visual v0.1 · 13/06/2026</span>
+    <span>Paleta: oliva táctico / naranja señal sobre carbón · Tipografía: Oswald + Inter + JetBrains Mono</span>
+  </footer>
+
+</div>
+</body>
+</html>
